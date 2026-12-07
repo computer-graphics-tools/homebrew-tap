@@ -19,20 +19,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          formula=Formula/shader-slang.rb
-          latest="$(gh api repos/shader-slang/slang/releases/latest --jq .tag_name)"
-          latest="${latest#v}"
-          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' "$formula")"
-          if [ "$latest" = "$current" ]; then
-            echo "shader-slang is already at $current"
+          export FORMULA=Formula/shader-slang.rb
+          export LATEST="$(gh api repos/shader-slang/slang/releases/latest --jq .tag_name | sed 's/^v//')"
+          export CURRENT="$(perl -ne 'print "$1\n" if m{/releases/download/v([^/]+)/}' "$FORMULA" | head -1)"
+          if [ "$LATEST" = "$CURRENT" ]; then
+            echo "shader-slang is already at $CURRENT"
             exit 0
           fi
-          sed -i "s/^  version \".*\"$/  version \"$latest\"/" "$formula"
-          for platform in macos-aarch64 macos-x86_64 linux-aarch64 linux-x86_64; do
-            sum="$(curl -fsSL "https://github.com/shader-slang/slang/releases/download/v$latest/slang-$latest-$platform.tar.gz" | sha256sum | cut -d' ' -f1)"
-            sed -i "/slang-#{version}-$platform.tar.gz/{n;s/sha256 \".*\"/sha256 \"$sum\"/}" "$formula"
+          perl -pi -e 's/\Q$ENV{CURRENT}\E/$ENV{LATEST}/g' "$FORMULA"
+          for PLATFORM in macos-aarch64 macos-x86_64 linux-aarch64 linux-x86_64; do
+            export PLATFORM
+            export SUM="$(curl -fsSL "https://github.com/shader-slang/slang/releases/download/v$LATEST/slang-$LATEST-$PLATFORM.tar.gz" | shasum -a 256 | cut -d' ' -f1)"
+            perl -0pi -e 's/(slang-\Q$ENV{LATEST}-$ENV{PLATFORM}\E\.tar\.gz"\n\s*sha256 ")[0-9a-f]+/${1}$ENV{SUM}/' "$FORMULA"
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "shader-slang $latest"
+          git commit -am "shader-slang $LATEST"
           git push
