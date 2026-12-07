@@ -1,0 +1,62 @@
+name: bump
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  shader-slang:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORMULA: Formula/shader-slang.rb
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Check for a new release
+        id: release
+        run: |
+          set -euo pipefail
+          latest="$(gh api repos/shader-slang/slang/releases/latest --jq .tag_name)"
+          current="$(perl -ne 'print "$1\n" if m{/releases/download/v([^/]+)/}' "$FORMULA" | head -1)"
+          echo "latest=${latest#v}" >> "$GITHUB_OUTPUT"
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+
+      - name: Update the formula
+        if: steps.release.outputs.latest != steps.release.outputs.current
+        env:
+          CURRENT: ${{ steps.release.outputs.current }}
+          LATEST: ${{ steps.release.outputs.latest }}
+        run: |
+          set -euo pipefail
+          perl -pi -e 's/\Q$ENV{CURRENT}\E/$ENV{LATEST}/g' "$FORMULA"
+          for PLATFORM in macos-aarch64 macos-x86_64 linux-aarch64 linux-x86_64; do
+            export PLATFORM
+            export SUM="$(curl -fsSL "https://github.com/shader-slang/slang/releases/download/v$LATEST/slang-$LATEST-$PLATFORM.tar.gz" | shasum -a 256 | cut -d' ' -f1)"
+            perl -0pi -e 's/(slang-\Q$ENV{LATEST}-$ENV{PLATFORM}\E\.tar\.gz"\n\s*sha256 ")[0-9a-f]+/${1}$ENV{SUM}/' "$FORMULA"
+          done
+          git diff
+
+      - name: Install and test the update
+        if: steps.release.outputs.latest != steps.release.outputs.current
+        run: |
+          brew style computer-graphics-tools/tap
+          brew install computer-graphics-tools/tap/shader-slang
+          brew test shader-slang
+
+      - name: Push the update
+        if: steps.release.outputs.latest != steps.release.outputs.current
+        env:
+          LATEST: ${{ steps.release.outputs.latest }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "update shader-slang to $LATEST"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:$GITHUB_REF_NAME"
+          gh workflow run test.yml --ref "$GITHUB_REF_NAME"
