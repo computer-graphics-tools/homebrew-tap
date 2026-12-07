@@ -1,0 +1,38 @@
+name: bump shader-slang
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update the formula to the latest official release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          formula=Formula/shader-slang.rb
+          latest="$(gh api repos/shader-slang/slang/releases/latest --jq .tag_name)"
+          latest="${latest#v}"
+          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' "$formula")"
+          if [ "$latest" = "$current" ]; then
+            echo "shader-slang is already at $current"
+            exit 0
+          fi
+          sed -i "s/^  version \".*\"$/  version \"$latest\"/" "$formula"
+          for platform in macos-aarch64 macos-x86_64 linux-aarch64 linux-x86_64; do
+            sum="$(curl -fsSL "https://github.com/shader-slang/slang/releases/download/v$latest/slang-$latest-$platform.tar.gz" | sha256sum | cut -d' ' -f1)"
+            sed -i "/slang-#{version}-$platform.tar.gz/{n;s/sha256 \".*\"/sha256 \"$sum\"/}" "$formula"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "shader-slang $latest"
+          git push
