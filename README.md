@@ -1,7 +1,7 @@
 # homebrew-tap
 
 ```bash
-brew install eugenebokhan/tap/shader-slang
+brew install computer-graphics-tools/tap/shader-slang
 ```
 
 `shader-slang` installs the official prebuilt [Slang](https://github.com/shader-slang/slang) release. A daily workflow
