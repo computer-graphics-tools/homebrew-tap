@@ -36,8 +36,8 @@ jobs:
           set -euo pipefail
           perl -pi -e 's/\Q$ENV{CURRENT}\E/$ENV{LATEST}/g' "$FORMULA"
           for PLATFORM in macos-aarch64 macos-x86_64 linux-aarch64 linux-x86_64; do
-            export PLATFORM
-            export SUM="$(curl -fsSL "https://github.com/shader-slang/slang/releases/download/v$LATEST/slang-$LATEST-$PLATFORM.tar.gz" | shasum -a 256 | cut -d' ' -f1)"
+            SUM="$(curl -fsSL "https://github.com/shader-slang/slang/releases/download/v$LATEST/slang-$LATEST-$PLATFORM.tar.gz" | shasum -a 256 | cut -d' ' -f1)"
+            export PLATFORM SUM
             perl -0pi -e 's/(slang-\Q$ENV{LATEST}-$ENV{PLATFORM}\E\.tar\.gz"\n\s*sha256 ")[0-9a-f]+/${1}$ENV{SUM}/' "$FORMULA"
           done
           git diff
