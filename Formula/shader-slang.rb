@@ -10,23 +10,23 @@ class ShaderSlang < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/shader-slang/slang/releases/download/v2026.23.1/slang-2026.23.1-macos-aarch64.tar.gz"
-      sha256 "34b09a55e2c3b1417e11846a259638f178b725c74613b04e863c095016fb21c6"
+      url "https://github.com/shader-slang/slang/releases/download/v2026.24/slang-2026.24-macos-aarch64.tar.gz"
+      sha256 "6cff7c443e2e670bf166d300501c9061ce7627685046be6951aecd22098c284b"
     end
     on_intel do
-      url "https://github.com/shader-slang/slang/releases/download/v2026.23.1/slang-2026.23.1-macos-x86_64.tar.gz"
-      sha256 "7133f615559b3ce894fbb38602c73754ab56dd219afad394d3196ff9f82115b5"
+      url "https://github.com/shader-slang/slang/releases/download/v2026.24/slang-2026.24-macos-x86_64.tar.gz"
+      sha256 "e6e072cb2eb208015ffad53522459516b08d56e7869d1f2a751da6b21dd9421d"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/shader-slang/slang/releases/download/v2026.23.1/slang-2026.23.1-linux-aarch64.tar.gz"
-      sha256 "a639419b4b4c3ec37e33841384f608a37967f2085b94d473ddbe41b7d77c7444"
+      url "https://github.com/shader-slang/slang/releases/download/v2026.24/slang-2026.24-linux-aarch64.tar.gz"
+      sha256 "d4512f1f9edf939980dd46dd42489aa60b7bce0bf8c93622922aab73108d06d3"
     end
     on_intel do
-      url "https://github.com/shader-slang/slang/releases/download/v2026.23.1/slang-2026.23.1-linux-x86_64.tar.gz"
-      sha256 "2f62c0dec237609f810f9a0cdec8c1ee70e84c272a98d51f351773ff0657fdea"
+      url "https://github.com/shader-slang/slang/releases/download/v2026.24/slang-2026.24-linux-x86_64.tar.gz"
+      sha256 "3fca796a0b71bee278f1cde48fd8fb4e3d18033dd62cd3e556a2661377dc5b47"
     end
   end
 
